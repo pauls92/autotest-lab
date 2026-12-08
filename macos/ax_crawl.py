@@ -14,7 +14,7 @@
   - 深さ MAX_DEPTH まで。復帰は キャンセル/閉じる/戻る/ホーム → Esc → (メイン以外の)ウインドウを閉じる の順
   - 既知の画面に戻ってしまった場合は、メインからの経路を再生して探索中の画面に戻る
 使い方:
-  ./.venv/bin/python ax_crawl.py com.brother.iprint-and-scan
+  ./.venv/bin/python ax_crawl.py com.apple.TextEdit
 """
 import argparse
 import hashlib
