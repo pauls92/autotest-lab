@@ -1,4 +1,4 @@
-"""スライド用のイラスト（プリンター、デスクトップPC、Excelのシート、ロボットアーム、印刷物）。
+"""スライド用のイラスト（制御機器、デスクトップPC、モバイル端末、Excelのシート、ロボットアーム）。
 各関数は (x, y) を左下として描き、部位の座標（引き出し線の起点）を dict で返す。
 """
 from reportlab.lib.colors import HexColor
@@ -15,53 +15,45 @@ def _rr(c, x, y, w, h, r, fill, stroke=EDGE, lw=1):
     c.roundRect(x, y, w, h, r, fill=1, stroke=1 if stroke else 0)
 
 
-def printer(c, x, y, s=1.0):
-    """複合機（インクジェット）。幅 240*s、高さ 196*s"""
+def device(c, x, y, s=1.0):
+    """制御機器（本体＋表示パネル＋ボタン＋ランプ＋端子）。幅 240*s、高さ 196*s"""
     S = lambda v: v * s
     a = {}
     # 本体
-    _rr(c, x, y + S(6), S(240), S(126), S(10), BODY)
+    _rr(c, x, y + S(6), S(240), S(170), S(10), BODY)
     c.setFillColor(BODY_D); c.rect(x + S(4), y + S(6), S(232), S(6), fill=1, stroke=0)
-    # 給紙トレイ（カセット）
-    _rr(c, x + S(16), y + S(16), S(208), S(36), S(4), BODY_D)
-    c.setFillColor(PAPERC); c.setStrokeColor(LINEC); c.rect(x + S(26), y + S(44), S(188), S(5), fill=1, stroke=1)
-    c.rect(x + S(26), y + S(47), S(188), S(3), fill=1, stroke=1)
-    _rr(c, x + S(95), y + S(24), S(50), S(8), S(3), EDGE, stroke=None)
-    a["tray"] = (x + S(120), y + S(28))
-    # 排紙口と排紙トレイ・印刷物
-    c.setFillColor(DARK); c.rect(x + S(50), y + S(70), S(140), S(8), fill=1, stroke=0)
-    c.setFillColor(PAPERC); c.setStrokeColor(LINEC); c.rect(x + S(66), y + S(58), S(108), S(16), fill=1, stroke=1)
-    c.setStrokeColor(LINEC)
+    # 下部の可動部（ユニット）
+    _rr(c, x + S(16), y + S(18), S(208), S(40), S(4), BODY_D)
+    _rr(c, x + S(95), y + S(30), S(50), S(8), S(3), EDGE, stroke=None)
+    a["tray"] = (x + S(120), y + S(38))
+    # 端子
+    c.setFillColor(DARK)
     for k in range(3):
-        c.line(x + S(74), y + S(70 - k * 4), x + S(150 - k * 18), y + S(70 - k * 4))
-    a["output"] = (x + S(174), y + S(66))
-    # 操作パネル
-    _rr(c, x + S(12), y + S(96), S(112), S(28), S(4), DARK, stroke=None)
-    _rr(c, x + S(18), y + S(101), S(48), S(18), S(2), SCREEN, stroke=None)
-    for k in range(3):
-        c.setFillColor(HexColor("#5C6875")); c.circle(x + S(80 + k * 14), y + S(110), S(4), fill=1, stroke=0)
-    a["panel"] = (x + S(42), y + S(124))
+        c.rect(x + S(150 + k * 22), y + S(70), S(14), S(8), fill=1, stroke=0)
+    a["output"] = (x + S(196), y + S(74))
+    # 表示パネルとボタン
+    _rr(c, x + S(12), y + S(110), S(140), S(52), S(4), DARK, stroke=None)
+    _rr(c, x + S(18), y + S(116), S(76), S(40), S(2), SCREEN, stroke=None)
+    for r in range(2):
+        for k in range(3):
+            c.setFillColor(HexColor("#5C6875")); c.circle(x + S(108 + k * 14), y + S(146 - r * 20), S(4), fill=1, stroke=0)
+    a["panel"] = (x + S(56), y + S(162))
+    # 状態ランプ
+    for k, col in enumerate(("#7EE2A8", "#F2C94C", "#5C6875")):
+        c.setFillColor(HexColor(col)); c.circle(x + S(176 + k * 14), y + S(150), S(4), fill=1, stroke=0)
     # 電源ボタン
-    c.setFillColor(DARK); c.circle(x + S(222), y + S(110), S(7), fill=1, stroke=0)
+    c.setFillColor(DARK); c.circle(x + S(222), y + S(120), S(7), fill=1, stroke=0)
     c.setStrokeColor(HexColor("#7EE2A8")); c.setLineWidth(S(1.4))
-    c.arc(x + S(218), y + S(106), x + S(226), y + S(114), 120, 300); c.line(x + S(222), y + S(110), x + S(222), y + S(115))
-    a["power"] = (x + S(222), y + S(117))
-    # スキャナー部と原稿台・ADF
-    _rr(c, x + S(6), y + S(132), S(228), S(30), S(6), BODY)
-    c.setStrokeColor(EDGE); c.setLineWidth(1); c.line(x + S(12), y + S(140), x + S(228), y + S(140))
-    _rr(c, x + S(30), y + S(162), S(180), S(20), S(5), BODY_D)
-    c.setFillColor(PAPERC); c.setStrokeColor(LINEC)
-    p = c.beginPath(); p.moveTo(x + S(56), y + S(182)); p.lineTo(x + S(184), y + S(182)); p.lineTo(x + S(176), y + S(196)); p.lineTo(x + S(64), y + S(196)); p.close()
-    c.drawPath(p, fill=1, stroke=1)
-    a["adf"] = (x + S(120), y + S(196))
+    c.arc(x + S(218), y + S(116), x + S(226), y + S(124), 120, 300); c.line(x + S(222), y + S(120), x + S(222), y + S(125))
+    a["power"] = (x + S(222), y + S(127))
     # 本体の中（ファームウェア）
-    a["inside"] = (x + S(210), y + S(86))
-    a["top"] = (x + S(120), y + S(200))
+    a["inside"] = (x + S(210), y + S(90))
+    a["top"] = (x + S(120), y + S(180)); a["adf"] = a["top"]
     a["left"] = (x, y + S(80)); a["right"] = (x + S(240), y + S(80))
     return a
 
 
-def desktop(c, x, y, s=1.0, app_title="印刷アプリ"):
+def desktop(c, x, y, s=1.0, app_title="アプリ"):
     """デスクトップPC（モニター＋本体＋キーボード）。幅 210*s、高さ 150*s"""
     S = lambda v: v * s
     a = {}
@@ -82,7 +74,7 @@ def desktop(c, x, y, s=1.0, app_title="印刷アプリ"):
     for k in range(3):
         c.line(x + S(22), y + S(110 - k * 10), x + S(96), y + S(110 - k * 10))
     _rr(c, x + S(98), y + S(68), S(34), S(12), S(2), HexColor("#0B7AA3"), stroke=None)
-    c.setFillColor(WHITE); c.setFont("HeiseiKakuGo-W5", S(6.5)); c.drawCentredString(x + S(115), y + S(71.5), "印刷")
+    c.setFillColor(WHITE); c.setFont("HeiseiKakuGo-W5", S(6.5)); c.drawCentredString(x + S(115), y + S(71.5), "実行")
     # マウスカーソル
     c.setFillColor(DARK)
     p = c.beginPath(); px, py = x + S(118), y + S(76)
@@ -157,25 +149,12 @@ def robot_arm(c, x, y, s=1.0, color=HexColor("#B1306B")):
     c.circle(x + S(86), y + S(60), S(5), fill=1, stroke=0)
     c.setStrokeColor(DARK); c.setLineWidth(S(3))
     c.line(x + S(86), y + S(60), x + S(94), y + S(46)); c.line(x + S(86), y + S(60), x + S(100), y + S(54))
-    # つかんでいる用紙
+    # つかんでいる部品
     c.setFillColor(PAPERC); c.setStrokeColor(LINEC); c.setLineWidth(1)
     p = c.beginPath(); p.moveTo(x + S(92), y + S(50)); p.lineTo(x + S(118), y + S(40)); p.lineTo(x + S(110), y + S(20)); p.lineTo(x + S(84), y + S(30)); p.close()
     c.drawPath(p, fill=1, stroke=1)
     a["hand"] = (x + S(100), y + S(40)); a["top"] = (x + S(40), y + S(92))
     return a
-
-
-def printout(c, x, y, w, h):
-    """印刷物（写真と文字の入った用紙）"""
-    _rr(c, x, y, w, h, 2, PAPERC, stroke=LINEC)
-    c.setFillColor(HexColor("#BFE3F2")); c.rect(x + 6, y + h * 0.5, w - 12, h * 0.42, fill=1, stroke=0)
-    c.setFillColor(HexColor("#6BBF8A"))
-    p = c.beginPath(); p.moveTo(x + 6, y + h * 0.5); p.lineTo(x + w * 0.4, y + h * 0.8); p.lineTo(x + w * 0.6, y + h * 0.62); p.lineTo(x + w - 6, y + h * 0.5); p.close()
-    c.drawPath(p, fill=1, stroke=0)
-    c.setStrokeColor(LINEC); c.setLineWidth(1.2)
-    for k in range(4):
-        c.line(x + 6, y + h * 0.4 - k * h * 0.09, x + w - 6 - (k % 2) * 10, y + h * 0.4 - k * h * 0.09)
-    return {"right": (x + w, y + h / 2), "left": (x, y + h / 2), "bottom": (x + w / 2, y), "top": (x + w / 2, y + h)}
 
 
 def magnifier(c, x, y, r, color=HexColor("#2E3742")):

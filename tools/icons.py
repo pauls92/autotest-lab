@@ -91,25 +91,17 @@ def _update(c, X, Y, u, col, bg):       # 最新化
     _poly(c, X, Y, [(7, 20), (4.5, 16.5), (8.5, 16)], fill=1)
 
 
-def _printer(c, X, Y, u, col, bg):      # プリンター
-    _rect(c, X, Y, 6, 2, 12, 6)
-    _rect(c, X, Y, 2, 8, 20, 9, r=1.5 * u)
-    _rect(c, X, Y, 6, 14, 12, 8)
-    _line(c, X, Y, 8.5, 17.5, 15.5, 17.5)
-    _line(c, X, Y, 8.5, 20, 13, 20)
-    c.circle(X(18.5), Y(11), 0.9 * u, fill=1, stroke=0)
+def _device(c, X, Y, u, col, bg):       # 制御機器
+    _rect(c, X, Y, 2, 4, 20, 16, r=1.5 * u)
+    _rect(c, X, Y, 5, 7, 9, 6)
+    for xx in (17, 19.5):
+        c.circle(X(xx), Y(9), 0.9 * u, fill=1, stroke=0)
+    _line(c, X, Y, 5, 16.5, 19, 16.5)
 
 
 def _phone(c, X, Y, u, col, bg):        # モバイル端末
     _rect(c, X, Y, 7, 2, 10, 20, r=2 * u)
     _line(c, X, Y, 10.5, 19, 13.5, 19)
-
-
-def _paper(c, X, Y, u, col, bg):        # 用紙・原稿
-    _rect(c, X, Y, 7, 2, 13, 16)
-    _rect(c, X, Y, 4, 6, 13, 16, fill=0)
-    if bg is not None:
-        c.setFillColor(bg); _rect(c, X, Y, 4, 6, 13, 16, fill=1); c.setFillColor(col)
 
 
 def _cursor(c, X, Y, u, col, bg):       # 画面の操作
@@ -166,13 +158,13 @@ def _status(c, X, Y, u, col, bg):       # ジョブ・機器状態の判定
     _poly(c, X, Y, [(17, 6), (18.5, 7.5), (21, 4.5)], close=False)
 
 
-def _code(c, X, Y, u, col, bg):         # 印刷データの判定
+def _code(c, X, Y, u, col, bg):         # 出力データ・コード
     _poly(c, X, Y, [(4, 2), (15, 2), (20, 7), (20, 22), (4, 22)])
     _poly(c, X, Y, [(9.5, 10), (7, 13.5), (9.5, 17)], close=False)
     _poly(c, X, Y, [(14.5, 10), (17, 13.5), (14.5, 17)], close=False)
 
 
-def _printcheck(c, X, Y, u, col, bg):   # 印刷物の判定（目視の代わり）
+def _outputcheck(c, X, Y, u, col, bg):  # 出力結果の判定（目視の代わり）
     _rect(c, X, Y, 3, 2, 13, 17)
     for yy in (6, 9, 12):
         _line(c, X, Y, 6, yy, 13, yy)
@@ -180,7 +172,7 @@ def _printcheck(c, X, Y, u, col, bg):   # 印刷物の判定（目視の代わ�
     _line(c, X, Y, 18.8, 18.8, 22, 22)
 
 
-def _scanimg(c, X, Y, u, col, bg):      # スキャン画像の判定
+def _imgcheck(c, X, Y, u, col, bg):     # 画像の判定
     _rect(c, X, Y, 2, 4, 20, 16, r=1 * u)
     _poly(c, X, Y, [(4, 18), (10, 11), (14, 15), (16.5, 12.5), (20, 18)])
     c.circle(X(16), Y(8), 1.6 * u, fill=1, stroke=0)
