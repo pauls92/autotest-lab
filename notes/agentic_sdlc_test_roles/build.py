@@ -15,7 +15,7 @@ import illustrations as il  # noqa: E402
 
 OUT = os.path.join(HERE, "agentic_sdlc_test_roles.pdf")
 FOOT = "autotest-lab ・ Agentic SDLC時代のテストチームの役割 一般論のまとめ（2026-12）"
-TOTAL = 9
+TOTAL = 11
 CW = W - 2 * M
 JPF = "HeiseiKakuGo-W5"
 
@@ -276,7 +276,81 @@ text(M, y - 360, "1と6（水色）は、「必ず失敗するものを混ぜて
      9, INK3)
 d.end()
 
-# 9. 今後のテストチーム
+# 9. 共通の薄い層と、自由な層
+y = d.slide("下回りは共通に、上は自由に：共通の薄い層を持つ", "構成")
+DW = 600; AX = M + DW + 24; AW = W - M - AX
+# 上：プロジェクトごとのテスト
+pw3 = (DW - 2 * 10) / 3
+for k, name in enumerate(["プロジェクトA", "プロジェクトB", "プロジェクトC"]):
+    x = M + k * (pw3 + 10)
+    d.box(x, y - 4, pw3, 70, fill=AI_S, accent=AI_C)
+    ai_badge(x + 26, y - 30, 11)
+    text(x + 44, y - 34, name, 12, INK)
+    text(x + 16, y - 58, "シナリオ・部品の指定・固有のログ", 9, INK2)
+# 中：共通の薄い層
+ly = y - 86
+d.box(M, ly, DW, 94, fill=GRN_S, accent=GRN)
+text(M + 20, ly - 22, "共通の薄い層（テスト基盤チームが持つ）", 13, GRN)
+items = ["端末の接続・切断、選択・予約", "環境の準備・後片付け", "証拠の取り方（ログ・画面・動画）", "結果の形式と報告"]
+for k, it in enumerate(items):
+    r, col = divmod(k, 2)
+    bx = M + 20 + col * (DW / 2 - 10); byy = ly - 40 - r * 26
+    c.setFillColor(PAPER); c.setStrokeColor(GRN); c.setLineWidth(1)
+    c.roundRect(bx, byy - 16, DW / 2 - 40, 21, 4, fill=1, stroke=1)
+    text(bx + 10, byy - 10, it, 10, INK)
+# 下：OSSライブラリ
+oy = ly - 106
+label_box(M, oy, DW, 40, "OSSのライブラリ：Playwright・Appium など", BG, size=12, accent=INK3)
+# 最下：OS・端末・接続機器
+dy = oy - 52
+il.phone(c, M + 40, dy - 62, s=1.0); il.phone(c, M + 84, dy - 62, s=1.0)
+il.desktop(c, M + 150, dy - 70, s=0.45, app_title="テスト対象")
+icons.draw(c, "device", M + 300, dy - 34, 44, INK2)
+icons.draw(c, "pc", M + 370, dy - 34, 38, INK2)
+text(M + 460, dy - 38, "OS・端末・接続機器", 11, INK2)
+text(M + 460, dy - 54, "（実機・仮想マシン・シミュレーター）", 9, INK3)
+# 右の注記
+notes9 = [(y - 4, 70, "AIがプロジェクトごとに書く。作って捨ててよい", AI_C),
+          (ly, 94, "テストして、版を管理して配る。「違っていたら困るもの」だけを入れ、薄く保つ", GRN),
+          (oy, 40, "広く使われ、実績がある", INK3)]
+for ty, th, s, col in notes9:
+    c.setStrokeColor(col); c.setLineWidth(2); c.line(AX - 12, ty - 4, AX - 12, ty - th + 4)
+    p = Paragraph(s, st(10.5, col)); _, ph = p.wrap(AW, 200); p.drawOn(c, AX, ty - (th - ph) / 2 - ph)
+d.box(M, 112, CW, 52, fill=YEL_S, accent=YEL)
+d.para("<b>ログの役割分担</b>：アプリが出すログの中身は、解析に必要なものを<b>設計者と決める</b>。"
+       "不具合を報告するための証拠の取り方（いつ・何を残すか）は、<b>テストチームが決めて</b>共通の層に入れる。",
+       M + 20, 100, CW - 40, st(11, INK))
+d.end()
+
+# 10. ライブラリか、スキルか
+y = d.slide("共通の層は、ライブラリにするか、AIへのスキルにするか", "構成")
+hdr = ["観点", "共通ライブラリ", "共通スキル（AIへの指示）", "完全に自由"]
+wid = [120, 250, 250, 244]
+rows = [hdr,
+        ["中身", "共通のコード（OSSの上の薄い層）", "AIへの作法の指示（こう書く、こう残す）", "プロジェクトごとにAIが一から書く"],
+        ["統一性", "◎ 同じコードが動く", "○ 形はそろうが、コードは毎回違う", "× プロジェクトごとに違う"],
+        ["ログ・証拠の信頼", "◎ 一度確かめれば、全プロジェクトで使える", "△ プロジェクトごとに確かめ直す", "× 毎回確かめ直す"],
+        ["始めやすさ", "△ 先に作る必要がある", "◎ 文章を書くだけ", "◎ すぐ始められる"],
+        ["保守の手間", "△ 版の管理と互換性", "○ 指示を更新する", "○ ただし各プロジェクトが直す"],
+        ["主なデメリット", "太って昔のツールに戻る。依頼が基盤チームに集中する",
+         "守られたかは、できたものを見て確かめるしかない", "品質と信頼性がプロジェクトごとに揺れる"],
+        ]
+h = d.table(rows, M, y, wid, size=10)
+by = y - h - 16
+d.box(M, by, CW, 112, fill=BG, accent=INK)
+text(M + 20, by - 22, "線の引き方", 12.5, INK)
+rules = [("ライブラリ", GRN, "違っていたら困るもの：接続・切断、証拠の取り方の中核、結果の形式"),
+         ("スキル", AI_C, "形はそろえたいが中身は違ってよいもの：書き方の作法、命名、共通ライブラリの使い方"),
+         ("自由", INK3, "違っていてよいもの：シナリオ、部品の指定、プロジェクトに固有のログ")]
+for k, (lab, col, s) in enumerate(rules):
+    yy = by - 46 - k * 22
+    chip(M + 20, yy, lab, col, PAPER)
+    text(M + 120, yy + 1, s, 10.5, INK)
+c.setFillColor(INK); c.rect(M, by - 112 - 44, CW, 36, fill=1, stroke=0)
+text(W / 2, by - 112 - 31, "おすすめは組み合わせ。中核はライブラリにし、その使い方と作法をスキルに書く。", 12.5, PAPER, "c")
+d.end()
+
+# 11. 今後のテストチーム
 y = d.slide("今後のテストチーム：3つの取り組み", "今後")
 pw = (CW - 2 * 20) / 3; ph = 200
 cols = [("知見の言語化", HU_C, HU_S,
