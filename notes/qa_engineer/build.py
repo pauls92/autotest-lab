@@ -14,7 +14,7 @@ import icons  # noqa: E402
 
 OUT = os.path.join(HERE, "qa_engineer.pdf")
 FOOT = "autotest-lab ・ QAエンジニアとは 一般論のまとめ（2026-12）"
-TOTAL = 12
+TOTAL = 13
 CW = W - 2 * M
 JPF = "HeiseiKakuGo-W5"
 
@@ -275,7 +275,55 @@ for k, t in enumerate(tips):
     text(xx + 22, yy, t, 10, INK2)
 d.end()
 
-# 8. 必要なスキル
+# 8. 読めると、自分で判断できる
+y = d.slide("読めると、自分で判断できる：単体テストから総合テストの量を決める", "効果")
+flow = [("source", "単体テストを読む", "テストの名前・判定の行・カバレッジを見る"),
+        ("magnify", "厚さを見極める", "機能ごとに「厚い・薄い・無い」を分ける"),
+        ("grid", "総合テストの量を決める", "薄いところほど、ブラックボックステストを厚くする"),
+        ("chart", "根拠を持って合意する", "工数と理由を説明し、設計者と合意する")]
+fw = (CW - 3 * 30) / 4
+for k, (ic, t, b) in enumerate(flow):
+    x = M + k * (fw + 30)
+    d.box(x, y - 4, fw, 88, fill=HU_S if k == 3 else BG, accent=HU_C if k == 3 else INK3)
+    num(x + 22, y - 24, k + 1, HU_C if k == 3 else INK, 10)
+    text(x + 40, y - 29, t, 12, INK)
+    d.para(b, x + 16, y - 46, fw - 26, st(10, INK2))
+    if k < 3:
+        d.arrow(x + fw + 4, y - 48, x + fw + 26, y - 48, color=HU_C)
+# 機能ごとの例
+ty = y - 112
+text(M, ty, "例：機能ごとに、単体テストの厚さから総合テストの厚さを決める", 11, INK)
+hx = [M, M + 150, M + 400, M + 640]
+text(hx[1], ty - 22, "単体テストの厚さ", 9.5, INK3)
+text(hx[2], ty - 22, "総合テストの厚さ", 9.5, INK3)
+text(hx[3], ty - 22, "QAエンジニアの判断", 9.5, INK3)
+ex = [("機能A", 200, 50, "代表的な確認だけにする"),
+      ("機能B", 100, 120, "境界と異常系を総合でも見る"),
+      ("機能C", 0, 200, "総合を厚くし、単体テストの追加を設計者やAIに頼む")]
+for k, (n, u, st_, j) in enumerate(ex):
+    yy = ty - 50 - k * 34
+    text(hx[0] + 6, yy, n, 11.5, INK)
+    c.setFillColor(LINE); c.rect(hx[1], yy - 4, 200, 16, fill=1, stroke=0)
+    if u:
+        c.setFillColor(GRN); c.rect(hx[1], yy - 4, u, 16, fill=1, stroke=0)
+    else:
+        text(hx[1] + 8, yy, "無い", 9.5, INK3)
+    d.arrow(hx[1] + 210, yy + 4, hx[2] - 10, yy + 4, color=INK3)
+    c.setFillColor(LINE); c.rect(hx[2], yy - 4, 200, 16, fill=1, stroke=0)
+    c.setFillColor(HU_C); c.rect(hx[2], yy - 4, st_, 16, fill=1, stroke=0)
+    p_ = Paragraph(j, st(10, INK2)); _, ph = p_.wrap(W - M - hx[3], 60); p_.drawOn(c, hx[3], yy + 12 - ph)
+# これまでとこれから
+by = ty - 160
+bw2 = (CW - 50) / 2
+label_box(M, by, bw2, 50, "<b>これまで</b>：テストの量は、設計者の説明をもとに決めていた。<br/>なぜこの量なのか、もやもやが残る",
+          BG, size=10.5, accent=INK3)
+d.arrow(M + bw2 + 10, by - 25, M + bw2 + 40, by - 25, color=HU_C)
+label_box(M + bw2 + 50, by, bw2, 50, "<b>これから</b>：自分で読んで、納得して量を決められる。<br/>設計者とは、根拠を持って話し合える",
+          HU_S, size=10.5, accent=HU_C)
+band(by - 96, 36, "分かると、自分で判断できる。判断できると、テストの仕事はもっと面白くなる。", 13)
+d.end()
+
+# 9. 必要なスキル
 y = d.slide("必要なスキル：5つの領域と、土台になる「疑う力」", "スキル")
 skills = [
     ("grid", "1. テストの技術", INK3, BG,
@@ -305,10 +353,10 @@ d.box(x, yt, sw, sh, fill=INK)
 text(x + 20, yt - 30, "土台：疑う力", 14, PAPER)
 d.para("仕様を疑う。結果を疑う。自分の思い込みを疑う。AIの「できました」も疑う。",
        x + 20, yt - 50, sw - 40, st(12, PAPER))
-text(M, yt - sh - 20, "1は「テスト専門の技術」、2〜4は開発者や企画と同じ土俵で話すための力。5はこれから欠かせない力（11ページ）。", 9.5, INK3)
+text(M, yt - sh - 20, "1は「テスト専門の技術」、2〜4は開発者や企画と同じ土俵で話すための力。5はこれから欠かせない力（12ページ）。", 9.5, INK3)
 d.end()
 
-# 9. 成果物
+# 10. 成果物
 y = d.slide("成果物：テストの件数ではなく、「判断できる状態」を作る", "成果")
 rows = [["成果物", "中身", "誰の、何に役立つか"],
         ["テストの方針（計画）", "何を、どこまで、どの順で確かめるか。範囲外も明記", "チーム全員：やること・やらないことがそろう"],
@@ -325,7 +373,7 @@ d.para("<b>一番大事なのは「品質の報告」。</b>「何件テスト�
        "だから出してよいか」を説明できること。", M + 20, by - 10, CW - 40, st(10.5, INK))
 d.end()
 
-# 10. レベルの目安
+# 11. レベルの目安
 y = d.slide("「QAエンジニアと言える」目安：4つの段階", "基準")
 levels = [
     ("L1", "テストを実施できる", INK3, BG,
@@ -359,7 +407,7 @@ d.para("<b>判定は年数ではなく成果物で。</b>例：自分で作っ�
        M + 20, base - 20, CW - 40, st(10, INK))
 d.end()
 
-# 11. Agentic SDLCの中のQAエンジニア
+# 12. Agentic SDLCの中のQAエンジニア
 y = d.slide("Agentic SDLCの中のQAエンジニア：量はAI、判断と保証は人", "これから")
 cw2 = (CW - 60) / 2; ch2 = 176
 d.box(M, y - 4, cw2, ch2, fill=AI_S, accent=AI_C)
@@ -395,7 +443,7 @@ band(y - ch2 - 142, 40, "テストを書いて回す人から、何を確かめ�
 text(M, y - ch2 - 160, "3〜5の詳しい仕組みは notes/agentic_sdlc_test_roles の8〜10ページ（テストの質の保証、共通の薄い層）。", 9, INK3)
 d.end()
 
-# 12. 定義の作り方
+# 13. 定義の作り方
 y = d.slide("自分たちの「QAエンジニア」の定義を作る手順", "進め方")
 steps = [("棚卸し", "いまの仕事と成果物を書き出す"),
          ("段階を書く", "L1〜L4の行動を自分たちの言葉で書く"),
