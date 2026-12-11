@@ -14,7 +14,7 @@ import icons  # noqa: E402
 
 OUT = os.path.join(HERE, "qa_engineer.pdf")
 FOOT = "autotest-lab ・ QAエンジニアとは 一般論のまとめ（2026-12）"
-TOTAL = 11
+TOTAL = 12
 CW = W - 2 * M
 JPF = "HeiseiKakuGo-W5"
 
@@ -224,7 +224,58 @@ for k, (ic, t, b) in enumerate(acts):
     d.para(b, x + 14, yt - 38, aw - 24, st(9.5, INK2))
 d.end()
 
-# 7. 必要なスキル
+# 7. コードを読む力は必要か
+y = d.slide("QAエンジニアにコードの力は要るか：「書く」は不要、「読んで問う」は必要", "論点")
+hw = (CW - 20) / 2; bh = 112
+d.box(M, y - 4, hw, bh, fill=BG, accent=INK3)
+human_badge(M + 30, y - 28, 13, INK3)
+text(M + 52, y - 33, "よくある意見：「設計者に聞けばよい」", 12.5, INK)
+for k, s_ in enumerate(["半分は正しい。細かい中身は設計者が一番詳しい",
+                        "設計と評価が一つのチームなら、聞く相手は近くにいる",
+                        "製品のコードを書く力までは、QAエンジニアに要らない"]):
+    text(M + 24, y - 58 - k * 20, "・" + s_, 10, INK2)
+x2 = M + hw + 20
+d.box(x2, y - 4, hw, bh, fill=HU_S, accent=HU_C)
+human_badge(x2 + 30, y - 28, 13)
+text(x2 + 52, y - 33, "それだけでは足りない理由", 12.5, INK)
+for k, s_ in enumerate(["何を聞くべきか分からないと、「見ています」を鵜呑みにするだけ",
+                        "「総合テストから外す」判断の説明責任は、QAエンジニアにある",
+                        "毎回の説明に頼ると、設計者の時間が取れず続かない"]):
+    text(x2 + 24, y - 58 - k * 20, "・" + s_, 10, INK2)
+# コードの力の段階
+ly = y - bh - 22
+text(M, ly, "コードの力の段階", 12, INK)
+steps = [("読めない", "設計者の説明を、そのまま受け取るしかない", BG, INK3),
+         ("テストを読める", "テストの名前と判定の行から、何を確かめているかを言える", HU_S, HU_C),
+         ("差分を読める", "変更の差分とカバレッジから影響範囲を見て、質問できる", HU_S, HU_C),
+         ("テストを書ける", "簡単なテストを自分で書いて足せる（あると強い）", BG, INK3)]
+sw4 = (CW - 3 * 10) / 4; base = ly - 158
+for k, (t, b, fill, col) in enumerate(steps):
+    x = M + k * (sw4 + 10); hgt = 84 + k * 18; top = base + hgt
+    d.box(x, top, sw4, hgt, fill=fill, accent=col)
+    num(x + 24, top - 20, k + 1, col, 10)
+    text(x + 42, top - 25, t, 12, INK)
+    d.para(b, x + 16, top - 38, sw4 - 26, st(9.5, INK2))
+mx = M + (sw4 + 10); mw = 2 * sw4 + 10
+c.setFillColor(HU_C); c.roundRect(mx + mw / 2 - 90, base + 84 + 36 + 10, 180, 20, 10, fill=1, stroke=0)
+text(mx + mw / 2, base + 84 + 36 + 16, "QAエンジニアの目安は2〜3", 10, PAPER, "c")
+# 差を埋める工夫
+gy = base - 14
+text(M, gy - 10, "差を埋める工夫", 11, INK)
+tips = ["AIに「このテストは何を確かめているか」を説明させる", "製品のコードより先に、テストのコードから読む",
+        "設計者とペアで、単体テストをレビューする", "自分が担当する機能のコードで学ぶ"]
+tx = M + 96
+for k, t in enumerate(tips):
+    r, col = divmod(k, 2)
+    xx = tx + col * 384; yy = gy - 10 - r * 22
+    if k == 0:
+        ai_badge(xx + 8, yy + 4, 8)
+    else:
+        c.setFillColor(HU_C); c.circle(xx + 8, yy + 4, 3, fill=1, stroke=0)
+    text(xx + 22, yy, t, 10, INK2)
+d.end()
+
+# 8. 必要なスキル
 y = d.slide("必要なスキル：5つの領域と、土台になる「疑う力」", "スキル")
 skills = [
     ("grid", "1. テストの技術", INK3, BG,
@@ -254,10 +305,10 @@ d.box(x, yt, sw, sh, fill=INK)
 text(x + 20, yt - 30, "土台：疑う力", 14, PAPER)
 d.para("仕様を疑う。結果を疑う。自分の思い込みを疑う。AIの「できました」も疑う。",
        x + 20, yt - 50, sw - 40, st(12, PAPER))
-text(M, yt - sh - 20, "1は「テスト専門の技術」、2〜4は開発者や企画と同じ土俵で話すための力。5はこれから欠かせない力（10ページ）。", 9.5, INK3)
+text(M, yt - sh - 20, "1は「テスト専門の技術」、2〜4は開発者や企画と同じ土俵で話すための力。5はこれから欠かせない力（11ページ）。", 9.5, INK3)
 d.end()
 
-# 8. 成果物
+# 9. 成果物
 y = d.slide("成果物：テストの件数ではなく、「判断できる状態」を作る", "成果")
 rows = [["成果物", "中身", "誰の、何に役立つか"],
         ["テストの方針（計画）", "何を、どこまで、どの順で確かめるか。範囲外も明記", "チーム全員：やること・やらないことがそろう"],
@@ -274,7 +325,7 @@ d.para("<b>一番大事なのは「品質の報告」。</b>「何件テスト�
        "だから出してよいか」を説明できること。", M + 20, by - 10, CW - 40, st(10.5, INK))
 d.end()
 
-# 9. レベルの目安
+# 10. レベルの目安
 y = d.slide("「QAエンジニアと言える」目安：4つの段階", "基準")
 levels = [
     ("L1", "テストを実施できる", INK3, BG,
@@ -308,7 +359,7 @@ d.para("<b>判定は年数ではなく成果物で。</b>例：自分で作っ�
        M + 20, base - 20, CW - 40, st(10, INK))
 d.end()
 
-# 10. Agentic SDLCの中のQAエンジニア
+# 11. Agentic SDLCの中のQAエンジニア
 y = d.slide("Agentic SDLCの中のQAエンジニア：量はAI、判断と保証は人", "これから")
 cw2 = (CW - 60) / 2; ch2 = 176
 d.box(M, y - 4, cw2, ch2, fill=AI_S, accent=AI_C)
@@ -344,7 +395,7 @@ band(y - ch2 - 142, 40, "テストを書いて回す人から、何を確かめ�
 text(M, y - ch2 - 160, "3〜5の詳しい仕組みは notes/agentic_sdlc_test_roles の8〜10ページ（テストの質の保証、共通の薄い層）。", 9, INK3)
 d.end()
 
-# 11. 定義の作り方
+# 12. 定義の作り方
 y = d.slide("自分たちの「QAエンジニア」の定義を作る手順", "進め方")
 steps = [("棚卸し", "いまの仕事と成果物を書き出す"),
          ("段階を書く", "L1〜L4の行動を自分たちの言葉で書く"),
