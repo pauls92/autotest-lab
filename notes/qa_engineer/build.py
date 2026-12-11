@@ -14,7 +14,7 @@ import icons  # noqa: E402
 
 OUT = os.path.join(HERE, "qa_engineer.pdf")
 FOOT = "autotest-lab ・ QAエンジニアとは 一般論のまとめ（2026-12）"
-TOTAL = 13
+TOTAL = 14
 CW = W - 2 * M
 JPF = "HeiseiKakuGo-W5"
 
@@ -448,7 +448,7 @@ y = d.slide("自分たちの「QAエンジニア」の定義を作る手順", "�
 steps = [("棚卸し", "いまの仕事と成果物を書き出す"),
          ("段階を書く", "L1〜L4の行動を自分たちの言葉で書く"),
          ("成果物で確かめる", "段階ごとに「これを作って説明できる」を決める"),
-         ("育て方を決める", "研修・資格・ペア作業・実案件での役割"),
+         ("育て方を決める", "研修・資格・ペア作業・実案件（次のページ）"),
          ("見直す", "半年ごとに、AIの変化に合わせて直す")]
 sw5 = (CW - 4 * 10) / 5
 for i, (t, b) in enumerate(steps):
@@ -471,6 +471,52 @@ rows = [["あいまいな書き方", "観察できる書き方"],
         ["AIを使いこなせる", "AIが書いたテストに、わざと壊したビルドを当てて、落ちることを確かめられる"],
         ["上流から関われる", "仕様のレビューで、受け入れ基準の抜けを指摘し、反映させた"]]
 d.table(rows, M, ey - 14, [260, 604], size=12)
+d.end()
+
+# 14. スキルの身につけ方
+y = d.slide("QAエンジニアへの育ち方：仕事の中で学ぶのが一番の近道", "育成")
+text(M, y - 8, "学びの割合の目安（70:20:10の考え方）", 11, INK2)
+bx = M + 260; bwid = CW - 260
+for frac, col, lab in [(0.7, HU_C, "70% 仕事で"), (0.2, AI_C, "20% 人から"), (0.1, INK3, "10% 研修")]:
+    w_ = bwid * frac
+    c.setFillColor(col); c.rect(bx, y - 14, w_ - 2, 18, fill=1, stroke=0)
+    text(bx + w_ / 2, y - 9, lab, 9.5, PAPER, "c"); bx += w_
+cols = [("仕事の中で学ぶ", HU_C, HU_S, "screencheck",
+         ["設計者と同じチームで、単体テストのレビューに同席する", "仕様のレビューに入り、受け入れ基準を一緒に書く",
+          "小さな機能で「観点 × 段階の表」を自分で作ってみる", "見つけた不具合の原因を、設計者と一緒に追う"]),
+        ("人から学ぶ", AI_C, AI_S, "person",
+         ["設計者とペアで、テストのコードを読み合わせる（週1回30分など）", "先輩とテストの方針を一緒に作る",
+          "AIを家庭教師にする：コードやテストの意味を何度でも聞ける", "設計者にはテスト技法を教え返す。学び合いにする"]),
+        ("研修・独学で学ぶ", INK3, BG, "doc",
+         ["JSTQBのFoundation → Advanced（テストアナリスト）", "テスト技法の本を1冊、実務の題材で練習する",
+          "プログラミングの基礎（Pythonの入門など）", "システム構成とネットワークの基礎"])]
+cw3 = (CW - 2 * 14) / 3; ch3 = 196; cy = y - 34
+for k, (t, col, fill, ic, items) in enumerate(cols):
+    x = M + k * (cw3 + 14)
+    d.box(x, cy, cw3, ch3, fill=fill, accent=col)
+    if ic == "person":
+        human_badge(x + 26, cy - 22, 12, col)
+    else:
+        icons.draw(c, ic, x + 26, cy - 22, 24, col)
+    text(x + 46, cy - 27, t, 13, INK)
+    yy = cy - 46
+    for it in items:
+        p_ = Paragraph("・" + it, st(10, INK2)); _, ph = p_.wrap(cw3 - 30, 100)
+        p_.drawOn(c, x + 16, yy - ph); yy -= ph + 7
+# 最初の3か月の例
+sy = cy - ch3 - 14
+text(M, sy - 8, "始め方の例（最初の3か月）", 11.5, INK)
+months = [("1か月目", "担当機能の単体テストを、AIと設計者に聞きながら読む"),
+          ("2か月目", "その機能の「観点 × 段階の表」を作り、設計者と見直す"),
+          ("3か月目", "表をもとに総合テストの量を決め、チームに説明する")]
+mw = (CW - 2 * 26) / 3
+for k, (m_, b) in enumerate(months):
+    x = M + k * (mw + 26)
+    label_box(x, sy - 18, mw, 50, "<b>" + m_ + "</b>：" + b, HU_S if k == 2 else BG, size=10,
+              accent=HU_C if k == 2 else INK3)
+    if k < 2:
+        d.arrow(x + mw + 4, sy - 43, x + mw + 22, sy - 43, color=HU_C)
+text(M, sy - 92, "コツ：学んだことをすぐ実務で使う場を用意する。できたことは成果物で認め、チームで共有する。", 10, HU_C)
 d.end()
 
 d.save()
