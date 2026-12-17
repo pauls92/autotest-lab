@@ -13,7 +13,7 @@ import icons  # noqa: E402
 
 OUT = os.path.join(HERE, "ai_driven_testing.pdf")
 FOOT = "autotest-lab ・ AIドリブンテストの適用範囲 一般論のまとめ（2026-11）"
-TOTAL = 20
+TOTAL = 21
 CW = W - 2 * M
 
 d = Deck(OUT, "AIドリブンテストの適用範囲", FOOT, TOTAL)
@@ -417,7 +417,40 @@ c.setFillColor(INK); c.rect(M, ty - 148, CW, 34, fill=1, stroke=0)
 text(W / 2, ty - 136, "最終版で確かめることと、全部を実機で確かめることは、分けて考えられる。", 13, PAPER, "c")
 d.end()
 
-# 17. 切り替えの損得と、作る技術の選び方
+# 17. テストケースの切り分け方の例
+y = d.slide("テストケースの切り分け方の例：「データが出るまで」と「出た物」で切る", "進め方")
+text(M, y - 14, "元のテストケース：「設定を変えて出力し、正しく仕上がることを確かめる」", 12, INK)
+gap = 12; n = 6; sw = (CW - 5 * gap - 24) / n; sy = y - 28
+steps = [("install", "アプリを入れる"), ("cursor", "画面で設定を選ぶ"), ("code", "出力データを作る"),
+         ("server", "機器へ送る"), ("device", "機器が出力する"), ("magnify", "仕上がりを見る")]
+for k, (ic, t) in enumerate(steps):
+    auto = k < 4
+    x = M + k * (sw + gap) + (0 if auto else 24)
+    col, fill = (GRN, GRN_S) if auto else (MAG, MAG_S)
+    d.box(x, sy, sw, 72, fill=fill)
+    icons.draw(c, ic, x + sw / 2, sy - 26, 28, col)
+    text(x + sw / 2, sy - 60, "%d. %s" % (k + 1, t), 10.5, INK, "c")
+    if k < 5 and k != 3:
+        d.arrow(x + sw + 1, sy - 36, x + sw + gap - 1, sy - 36)
+cutx = M + 4 * (sw + gap) + 6
+c.setStrokeColor(INK); c.setLineWidth(1.6); c.setDash(5, 4); c.line(cutx, sy + 6, cutx, sy - 100); c.setDash()
+text(cutx - 14, sy - 92, "前半：自動の回へ（仮想マシン＋シミュレーター）", 11, GRN, "r")
+text(cutx + 12, sy - 92, "後半：実機の回へ（人が見る）", 11, MAG)
+text(cutx, sy - 114, "ここで切る", 10, INK, "c")
+ty = sy - 126
+rows = [["元のテストケース（例）", "前半：自動で確かめること", "後半：実機で確かめること", "件数の考え方"],
+        ["設定を変えて出力する", "設定が出力データに正しく入っている", "向き・色味・位置が許容できる", "設定の全組み合わせは前半。後半は代表だけ"],
+        ["消耗品が切れたとき、案内が出る", "シミュレーターが異常を返し、案内が表示される", "本当に消耗品を抜き、戻すと復帰する", "異常の種類は前半で網羅。後半は1〜2種類"],
+        ["新しい版に更新しても使える", "更新後も設定が残り、出力データが同じ", "更新後に1回、実際に出力できる", "OSの版ごとの確認は前半"],
+        ["無線でつないで出力する", "接続した後の画面とデータ", "接続の確立、切れた後の復帰", "切り分けにくい。実機が中心"]]
+h = d.table(rows, M, ty, [186, 236, 206, 236], size=10)
+by = ty - h - 8
+d.para("<b>切り分けの問い</b>：①合否はデータや画面で決まるか　②その異常はシミュレーターで作れるか　③ハードウェアの動きそのものを見たいのか。"
+       "①か②が「はい」の部分は前半、③は後半。",
+       M, by, CW, st(10.5, INK2))
+d.end()
+
+# 18. 切り替えの損得と、作る技術の選び方
 y = d.slide("環境の切り替え：人が早いか、仕組みを作るかは「回数」で決まる", "進め方")
 GX, GY, GW, GH = M + 34, y - 226, 350, 186
 text(M, y - 14, "かかる時間の合計（概念図）", 11, INK2)
@@ -460,7 +493,7 @@ for k, (ic, t, b) in enumerate(steps):
         d.arrow(x + sw + 4, sy - 53, x + sw + 22, sy - 53)
 d.end()
 
-# 18. まとめ
+# 19. まとめ
 y = d.slide("まとめと、先に確かめること", "まとめ")
 pts = [
     "AIドリブンテストの分かれ目は「実行」。AIの環境から対象に届くなら最後まで任せられる。",
