@@ -9,13 +9,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
 from slidekit import (Deck, st, W, M, INK, INK2, INK3, CYAN, CYAN_S, MAG, MAG_S,  # noqa: E402
                       GRN, GRN_S, YEL, YEL_S, BG, PAPER, LINE)
+import icons  # noqa: E402
 
 OUT = os.path.join(HERE, "ai_driven_testing.pdf")
 FOOT = "autotest-lab ・ AIドリブンテストの適用範囲 一般論のまとめ（2026-11）"
-TOTAL = 17
+TOTAL = 20
 CW = W - 2 * M
 
 d = Deck(OUT, "AIドリブンテストの適用範囲", FOOT, TOTAL)
+c = d.c
+
+
+def text(x, y, s, size=10, color=INK, align="l"):
+    c.setFont("HeiseiKakuGo-W5", size); c.setFillColor(color)
+    {"l": c.drawString, "c": c.drawCentredString, "r": c.drawRightString}[align](x, y, s)
+
 
 # 1. 表紙
 d.cover("autotest-lab ・ 一般論",
@@ -347,7 +355,112 @@ d.para("帯の幅は件数の多さのイメージ。上の帯ほどAIに任せ�
        M, ly - 230, CW, st(11.5, INK3))
 d.end()
 
-# 13. まとめ
+# 15. 目的ごとに、どこで確かめれば足りるか
+y = d.slide("目的ごとに決める：シミュレーター・仮想マシン・実機", "整理")
+rows = [["確かめたいこと", "機器の<br/>シミュレーター", "PCの<br/>仮想マシン", "PC・端末の<br/>実機", "機器の<br/>実機", "考え方"],
+        ["画面・設定・アプリの処理", "", "◎", "", "", "自動で厚く回す。モバイルはエミュレーターで"],
+        ["出力データの中身", "◎", "◎", "", "", "機器に送る直前のデータを、正解と比べる"],
+        ["機器との通信、エラーの応答", "◎", "◎", "", "○", "めったに起きないエラーも作れる。実機は代表だけ"],
+        ["ドライバの導入、USBの接続", "", "○", "◎", "◎", "多くは仮想マシンで見られる。癖は実機で見る"],
+        ["無線の接続、スリープからの復帰", "", "", "◎", "◎", "ハードウェアの動きなので実機で見る"],
+        ["性能、長時間の連続動作", "", "", "◎", "◎", "実際の速さや熱は、代わりのものでは出ない"],
+        ["出力物の仕上がり、機構の動作", "", "", "", "◎", "機器の実機は必須。PCは仮想マシンでもよい"]]
+h = d.table(rows, M, y - 4, [196, 92, 84, 84, 70, 338], size=10.5)
+text(M, y - 4 - h - 15, "◎＝主に確かめる場所　○＝一部・代表を確かめる場所　空欄＝向かない、または要らない。一般的な目安。", 9, INK3)
+by = y - 4 - h - 28
+d.box(M, by, CW, 50, fill=YEL_S, accent=YEL)
+d.para("<b>「PCの実機」と「機器の実機」は別の話。</b>機器の実機が要るテストでも、PCまで実機とは限らない。"
+       "シミュレーターは実機の動きと合っているかを定期的に見比べ、ずれを直しながら使う。",
+       M + 20, by - 10, CW - 40, st(10.5, INK))
+d.end()
+
+# 16. 最終の回帰テストの分け方
+y = d.slide("最終の回帰テスト：「自動で全件」と「実機で代表」に分ける", "進め方")
+d.box(M, y - 60, 132, 92, fill=INK)
+icons.draw(c, "install", M + 66, y - 86, 30, PAPER)
+text(M + 66, y - 122, "リリース候補版", 12, PAPER, "c")
+text(M + 66, y - 138, "両方に同じものを使う", 9, PAPER, "c")
+LX = M + 172; LW = 500
+lanes = [(y - 4, "1. 自動の回帰テスト", "仮想マシン＋機器のシミュレーター", GRN, GRN_S, ["pc", "server"],
+          "基本機能の全件を、人がいない時間に最後まで回す。合否は出力データと画面で判定する。"
+          "1か所だけの修正でも、毎回全件を回す。"),
+         (y - 110, "2. 実機での確認", "代表の構成に絞り、1回にまとめる", MAG, MAG_S, ["device", "person"],
+          "実際に出力し、仕上がり・接続・機構の動きを見る。"
+          "毎回やる少数の代表に、今回の変更が影響する範囲を足す。")]
+for yt, t, sub, col, fill, ics, b in lanes:
+    d.box(LX, yt, LW, 96, fill=fill, accent=col)
+    for k, ic in enumerate(ics):
+        icons.draw(c, ic, LX + 36 + k * 40, yt - 48, 32, col)
+    text(LX + 108, yt - 25, t, 13.5, INK)
+    text(LX + 250, yt - 25, sub, 10.5, col)
+    d.para(b, LX + 108, yt - 38, LW - 126, st(10.5, INK2))
+    d.arrow(M + 136, y - 106, LX - 5, yt - 48)
+    d.arrow(LX + LW + 5, yt - 48, LX + LW + 40, y - 106)
+RX = LX + LW + 46
+d.box(RX, y - 60, W - M - RX, 92, fill=INK)
+icons.draw(c, "person", RX + (W - M - RX) / 2, y - 86, 30, PAPER)
+text(RX + (W - M - RX) / 2, y - 122, "人が", 12, PAPER, "c")
+text(RX + (W - M - RX) / 2, y - 138, "出荷を判断", 12, PAPER, "c")
+cw3 = (CW - 2 * 14) / 3; ty = y - 222
+tips = [("混ざって面倒、をなくす",
+         "1件のテストを「データが正しく出るまで」と「出た物の確認」に切り分ける。前半は自動、後半は実機の回にまとめる。"),
+        ("実機を減らす根拠を作る",
+         "過去の不具合を「実機でしか出なかったか」で分ける。数回のリリースは両方で実施し、見逃しが無いことを確かめて移す。"),
+        ("目標の置き方を変える",
+         "自動化率だけを追わない。人の手が要る時間と、終わるまでの時間を測る。手動が残っても、短くまとまれば楽になる。")]
+for k, (t, b) in enumerate(tips):
+    x = M + k * (cw3 + 14)
+    d.box(x, ty, cw3, 100, fill=BG, accent=INK3)
+    text(x + 18, ty - 22, t, 12, INK)
+    d.para(b, x + 18, ty - 32, cw3 - 32, st(10, INK2))
+c.setFillColor(INK); c.rect(M, ty - 148, CW, 34, fill=1, stroke=0)
+text(W / 2, ty - 136, "最終版で確かめることと、全部を実機で確かめることは、分けて考えられる。", 13, PAPER, "c")
+d.end()
+
+# 17. 切り替えの損得と、作る技術の選び方
+y = d.slide("環境の切り替え：人が早いか、仕組みを作るかは「回数」で決まる", "進め方")
+GX, GY, GW, GH = M + 34, y - 226, 350, 186
+text(M, y - 14, "かかる時間の合計（概念図）", 11, INK2)
+c.setStrokeColor(INK3); c.setLineWidth(1.2)
+c.line(GX, GY, GX + GW, GY); c.line(GX, GY, GX, GY + GH)
+c.setLineWidth(2.6)
+c.setStrokeColor(MAG); c.line(GX, GY, GX + GW - 20, GY + 172)
+c.setStrokeColor(GRN); c.line(GX, GY + 72, GX + GW - 20, GY + 98)
+qx = 72 / (172 - 26) * (GW - 20); qy = qx * 172 / (GW - 20)
+c.setStrokeColor(INK3); c.setLineWidth(1); c.setDash(3, 3); c.line(GX + qx, GY, GX + qx, GY + qy); c.setDash()
+c.setFillColor(INK); c.circle(GX + qx, GY + qy, 5, fill=1, stroke=0)
+text(GX + 200, GY + 150, "人が切り替える", 10.5, MAG, "c")
+text(GX + GW - 24, GY + 70, "仕組みで切り替える", 10.5, GRN, "r")
+text(GX + 8, GY + 82, "作る手間", 9.5, GRN)
+text(GX + qx, GY - 14, "分かれ目", 10, INK, "c")
+text(GX + GW, GY - 14, "切り替える回数 →", 9.5, INK3, "r")
+tx = M + 420; tw = CW - 420
+rows = [["切り替えるもの", "AIに任せるための「口」"],
+        ["OSの版・設定", "仮想マシンのひな形と、自動の復元"],
+        ["モバイル端末", "端末の一覧と、自動インストール"],
+        ["接続する機器", "シミュレーター、USBの切り替え器、遠隔の電源"],
+        ["ケーブル・部品・消耗品", "人が担う。繰り返しが多ければロボットや治具"]]
+h = d.table(rows, tx, y - 4, [150, tw - 150], size=10.5)
+d.para("AIに能力が無いのではなく、環境に届く「口」がまだ無いことが多い。口を作れば、AIに任せられる範囲が広がる。",
+       tx, y - 4 - h - 12, tw, st(11, INK2))
+sy = y - 270
+text(M, sy, "作る技術は、現場の待ち時間から選ぶ", 12.5, INK)
+steps = [("clock", "測る", "手動テストの準備と切り替えにかかった時間を記録する"),
+         ("chart", "選ぶ", "「1回の時間 × 回数」が大きいものから作る"),
+         ("person", "一緒に使う", "作った人が現場に入り、使いながら直す"),
+         ("outputcheck", "効果を示す", "準備の時間がどれだけ減ったかで成果を測る")]
+sw = (CW - 3 * 26) / 4
+for k, (ic, t, b) in enumerate(steps):
+    x = M + k * (sw + 26)
+    d.box(x, sy - 14, sw, 78, fill=CYAN_S, accent=CYAN)
+    icons.draw(c, ic, x + 26, sy - 34, 22, CYAN)
+    text(x + 44, sy - 39, t, 12, INK)
+    d.para(b, x + 16, sy - 50, sw - 26, st(10, INK2))
+    if k < 3:
+        d.arrow(x + sw + 4, sy - 53, x + sw + 22, sy - 53)
+d.end()
+
+# 18. まとめ
 y = d.slide("まとめと、先に確かめること", "まとめ")
 pts = [
     "AIドリブンテストの分かれ目は「実行」。AIの環境から対象に届くなら最後まで任せられる。",
