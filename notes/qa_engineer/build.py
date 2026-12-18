@@ -14,7 +14,7 @@ import icons  # noqa: E402
 
 OUT = os.path.join(HERE, "qa_engineer.pdf")
 FOOT = "autotest-lab ・ QAエンジニアとは 一般論のまとめ（2026-12）"
-TOTAL = 15
+TOTAL = 16
 CW = W - 2 * M
 JPF = "HeiseiKakuGo-W5"
 
@@ -92,7 +92,7 @@ rows = [["観点", "一般的にいわれること", "私たちが目指す姿�
 h = d.table(rows, M, y - 142, [120, 300, 444], size=11)
 by = y - 142 - h - 12
 d.box(M, by, CW, 40, fill=YEL_S, accent=YEL)
-d.para("<b>この資料の読み方</b>：一般的な内容が中心 → 3・5・10・11ページ　／　目指す姿 → 4・6〜9・12・13ページ",
+d.para("<b>この資料の読み方</b>：一般的な内容が中心 → 3・5・11・12ページ　／　目指す姿 → 4・6〜10・13・14ページ",
        M + 20, by - 12, CW - 40, st(11, INK))
 text(M, by - 56, "参考：ASQ「Quality Assurance vs Quality Control」、TechTarget「quality assurance」、doda 職種図鑑、Robert Half、CodeZine（2026-12の検索結果の要約による）", 8.5, INK3)
 d.end()
@@ -354,7 +354,39 @@ label_box(M + bw2 + 50, by, bw2, 50, "<b>これから</b>：自分で読んで�
 band(by - 96, 36, "分かると、自分で判断できる。判断できると、テストの仕事はもっと面白くなる。", 13)
 d.end()
 
-# 10. 必要なスキル
+# 10. テストを疑う技術という強み
+y = d.slide("QAエンジニアの強み：テストを疑う技術で、設計者と対等に話す", "強み")
+pw = 360
+for i, (t, sub, col, fill) in enumerate([
+        ("設計者", "作る専門性：仕組みを考え、コードを書く", INK3, BG),
+        ("QAエンジニア", "確かめる専門性：テストが本物かを見抜く", HU_C, HU_S)]):
+    x = M if i == 0 else W - M - pw
+    d.box(x, y - 4, pw, 78, fill=fill, accent=col)
+    human_badge(x + 40, y - 43, 22, col)
+    text(x + 76, y - 36, t, 15, INK)
+    text(x + 76, y - 56, sub, 10.5, col if i else INK2)
+mx = M + pw; mw = CW - 2 * pw
+d.arrow(mx + 12, y - 36, mx + mw - 12, y - 36, color=HU_C)
+d.arrow(mx + mw - 12, y - 50, mx + 12, y - 50, color=HU_C)
+text(mx + mw / 2, y - 26, "対等", 13, HU_C, "c")
+text(mx + mw / 2, y - 66, "違う専門性", 9.5, INK3, "c")
+text(M, y - 104, "テストを疑う技術（コードが書けるだけでは身につきにくい）", 12.5, INK)
+techs = [("bug", "わざと壊して確かめる", "コードに小さな誤りを入れ、テストが落ちるかを見る（ミューテーションテスト）"),
+         ("golden", "見せない正解で採点する", "作った人やAIが知らない正解で、結果を確かめる"),
+         ("screencheck", "判定の中身を読む", "判定が無い・常に通る・飛ばしたテストを見抜く"),
+         ("clock", "安定して動くかを見る", "たまに落ちるテストの原因を探し、結果を信じられる状態にする")]
+tw = (CW - 3 * 12) / 4; ty = y - 116
+for k, (ic, t, b) in enumerate(techs):
+    x = M + k * (tw + 12)
+    d.box(x, ty, tw, 124, fill=HU_S if k < 2 else BG, accent=HU_C if k < 2 else INK3)
+    icons.draw(c, ic, x + 28, ty - 26, 28, HU_C if k < 2 else INK2)
+    p_ = Paragraph(t, st(12, INK)); _, ph = p_.wrap(tw - 60, 60); p_.drawOn(c, x + 50, ty - 17 - ph)
+    d.para(b, x + 16, ty - 56, tw - 28, st(10, INK2))
+band(ty - 186, 40, "AIがコードを書く時代に、価値が上がるのは「確かめる専門性」。", 13.5)
+text(M, ty - 206, "根拠：AIの「テスト合格」の約4分の3が見かけだった実験（notes/agentic_sdlc_test_roles の9ページ、Google Cloud Blog 2026-12-12）。", 9, INK3)
+d.end()
+
+# 11. 必要なスキル
 y = d.slide("必要なスキル：5つの領域と、土台になる「疑う力」", "スキル")
 skills = [
     ("grid", "1. テストの技術", INK3, BG,
@@ -384,10 +416,10 @@ d.box(x, yt, sw, sh, fill=INK)
 text(x + 20, yt - 30, "土台：疑う力", 14, PAPER)
 d.para("仕様を疑う。結果を疑う。自分の思い込みを疑う。AIの「できました」も疑う。",
        x + 20, yt - 50, sw - 40, st(12, PAPER))
-text(M, yt - sh - 20, "1は「テスト専門の技術」、2〜4は開発者や企画と同じ土俵で話すための力。5はこれから欠かせない力（13ページ）。", 9.5, INK3)
+text(M, yt - sh - 20, "1は「テスト専門の技術」、2〜4は開発者や企画と同じ土俵で話すための力。5はこれから欠かせない力（14ページ）。", 9.5, INK3)
 d.end()
 
-# 11. 成果物
+# 12. 成果物
 y = d.slide("成果物：テストの件数ではなく、「判断できる状態」を作る", "成果")
 rows = [["成果物", "中身", "誰の、何に役立つか"],
         ["テストの方針（計画）", "何を、どこまで、どの順で確かめるか。範囲外も明記", "チーム全員：やること・やらないことがそろう"],
@@ -404,7 +436,7 @@ d.para("<b>一番大事なのは「品質の報告」。</b>「何件テスト�
        "だから出してよいか」を説明できること。", M + 20, by - 10, CW - 40, st(10.5, INK))
 d.end()
 
-# 12. レベルの目安
+# 13. レベルの目安
 y = d.slide("「QAエンジニアと言える」目安：4つの段階", "基準")
 levels = [
     ("L1", "テストを実施できる", INK3, BG,
@@ -438,7 +470,7 @@ d.para("<b>判定は年数ではなく成果物で。</b>例：自分で作っ�
        M + 20, base - 20, CW - 40, st(10, INK))
 d.end()
 
-# 13. Agentic SDLCの中のQAエンジニア
+# 14. Agentic SDLCの中のQAエンジニア
 y = d.slide("Agentic SDLCの中のQAエンジニア：量はAI、判断と保証は人", "これから")
 cw2 = (CW - 60) / 2; ch2 = 176
 d.box(M, y - 4, cw2, ch2, fill=AI_S, accent=AI_C)
@@ -474,7 +506,7 @@ band(y - ch2 - 142, 40, "テストを書いて回す人から、何を確かめ�
 text(M, y - ch2 - 160, "3〜5の詳しい仕組みは notes/agentic_sdlc_test_roles の8〜11ページ（テストの質の保証、実験の根拠、共通の薄い層）。", 9, INK3)
 d.end()
 
-# 14. 定義の作り方
+# 15. 定義の作り方
 y = d.slide("自分たちの「QAエンジニア」の定義を作る手順", "進め方")
 steps = [("棚卸し", "いまの仕事と成果物を書き出す"),
          ("段階を書く", "L1〜L4の行動を自分たちの言葉で書く"),
@@ -504,7 +536,7 @@ rows = [["あいまいな書き方", "観察できる書き方"],
 d.table(rows, M, ey - 14, [260, 604], size=12)
 d.end()
 
-# 15. スキルの身につけ方
+# 16. スキルの身につけ方
 y = d.slide("QAエンジニアへの育ち方：仕事の中で学ぶのが一番の近道", "育成")
 text(M, y - 8, "学びの割合の目安（70:20:10の考え方）", 11, INK2)
 bx = M + 260; bwid = CW - 260
