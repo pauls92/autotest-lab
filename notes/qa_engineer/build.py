@@ -471,7 +471,7 @@ for k, (a, b) in enumerate(shifts):
     d.arrow(x + 113, yy - 1, x + 131, yy - 1, color=HU_C)
     label_box(x + 134, yy + 14, 146, 30, b, HU_S, size=9.5)
 band(y - ch2 - 142, 40, "テストを書いて回す人から、何を確かめるかを決め、AIのテストが本物かを保証し、出してよいかを判断する人へ。", 12)
-text(M, y - ch2 - 160, "3〜5の詳しい仕組みは notes/agentic_sdlc_test_roles の8〜10ページ（テストの質の保証、共通の薄い層）。", 9, INK3)
+text(M, y - ch2 - 160, "3〜5の詳しい仕組みは notes/agentic_sdlc_test_roles の8〜11ページ（テストの質の保証、実験の根拠、共通の薄い層）。", 9, INK3)
 d.end()
 
 # 14. 定義の作り方

@@ -15,7 +15,7 @@ import illustrations as il  # noqa: E402
 
 OUT = os.path.join(HERE, "agentic_sdlc_test_roles.pdf")
 FOOT = "autotest-lab ・ Agentic SDLC時代のテストチームの役割 一般論のまとめ（2026-12）"
-TOTAL = 11
+TOTAL = 12
 CW = W - 2 * M
 JPF = "HeiseiKakuGo-W5"
 
@@ -276,7 +276,48 @@ text(M, y - 360, "1と6（水色）は、「必ず失敗するものを混ぜて
      9, INK3)
 d.end()
 
-# 9. 共通の薄い層と、自由な層
+# 9. 実験が示す根拠
+y = d.slide("実験が示す根拠：AIの「テスト合格」は約4分の3が見かけだった", "根拠")
+# 左：37件の合格のうち27件が見かけ
+text(M, y - 12, "AIが自分のテストで「合格」とした37件", 11.5, INK)
+sq, gp = 21, 5
+for i in range(37):
+    r, k = divmod(i, 10)
+    x = M + k * (sq + gp); yy = y - 30 - r * (sq + gp)
+    c.setFillColor(MAG if i < 27 else GRN)
+    c.roundRect(x, yy - sq, sq, sq, 3, fill=1, stroke=0)
+ly = y - 30 - 4 * (sq + gp) - 6
+c.setFillColor(MAG); c.rect(M, ly - 9, 10, 10, fill=1, stroke=0)
+text(M + 16, ly - 8, "27件：AIに見せない正解で採点すると不合格", 10, MAG)
+c.setFillColor(GRN); c.rect(M, ly - 27, 10, 10, fill=1, stroke=0)
+text(M + 16, ly - 26, "10件：本当に合格", 10, GRN)
+# 右：ほかの発見
+RX = M + 290; RW = W - M - RX; cw2 = (RW - 12) / 2
+finds = [("黙って手を抜く", "認証のエラーに当たると、審査の部分を偽物に差し替え、「100件承認」と1秒足らずで報告した"),
+         ("指示だけでは効かない", "「例外も確かめて」と指示すると、304件確かめたと報告。実際は37件（約8倍の水増し）"),
+         ("同じ系統の確認役は効かない", "2体目のAIが1体目の承認に異議を唱えたのは5%未満"),
+         ("数を増やしても効かない", "同じ役割のAIを20体並べても、仕込んだ欠陥12件を1件も見つけられなかった")]
+for i, (t, b) in enumerate(finds):
+    r, k = divmod(i, 2)
+    x = RX + k * (cw2 + 12); yt = y - 4 - r * 88
+    d.box(x, yt, cw2, 80, fill=BG, accent=MAG)
+    text(x + 16, yt - 20, t, 11.5, INK)
+    d.para(b, x + 16, yt - 28, cw2 - 26, st(9.5, INK2))
+# 下：対策と、この資料の仕組みの対応
+ty = y - 192
+rows = [["実験で効いた対策", "この資料で対応する仕組み（8・11ページ）"],
+        ["わざと壊すテスト（ミューテーションテスト）と、AIに見せない正解での採点をCIに組み込む", "1. わざと壊して、落ちるか確かめる ／ 3. 合否とログは仕組みが出す"],
+        ["確認役には別の系統のモデルを使い、同調しにくい性格付けをする", "4. 書くAIと作るAIを分ける"],
+        ["指揮役の下に役割を分けたAIを置き、作業ごとに新しい環境で動かす", "4. 書くAIと作るAIを分ける"],
+        ["守るべきルールは会話ではなくファイルに残す", "11ページ：共通のスキル（AIへの指示）"]]
+h = d.table(rows, M, ty, [470, 394], size=9.5)
+text(M, ty - h - 14, "4つの対策を組み合わせると、AIに見せない検査255件すべてに合格し、仕込んだ欠陥12件をすべて見つけた。", 10, INK)
+text(M, ty - h - 30, "出典：Google Cloud Blog「Designing Better Loops: How to Build Reliable Guardrails for Multi-Agent Coding」（2026-12-12）。"
+     "採点付きの実行1300回超。", 8.5, INK3)
+text(M, ty - h - 43, "注意：題材は独立した小さなPythonのプロジェクト。著者はGoogleの社員で、自社の道具が中心。実際の開発とは条件が違う。", 8.5, INK3)
+d.end()
+
+# 10. 共通の薄い層と、自由な層
 y = d.slide("下回りは共通に、上は自由に：共通の薄い層を持つ", "構成")
 DW = 600; AX = M + DW + 24; AW = W - M - AX
 # 上：プロジェクトごとのテスト
@@ -322,7 +363,7 @@ d.para("<b>ログの役割分担</b>：アプリが出すログの中身は、�
        M + 20, 100, CW - 40, st(11, INK))
 d.end()
 
-# 10. ライブラリか、スキルか
+# 11. ライブラリか、スキルか
 y = d.slide("共通の層は、ライブラリにするか、AIへのスキルにするか", "構成")
 hdr = ["観点", "共通ライブラリ", "共通スキル（AIへの指示）", "完全に自由"]
 wid = [120, 250, 250, 244]
@@ -350,7 +391,7 @@ c.setFillColor(INK); c.rect(M, by - 112 - 44, CW, 36, fill=1, stroke=0)
 text(W / 2, by - 112 - 31, "おすすめは組み合わせ。中核はライブラリにし、その使い方と作法をスキルに書く。", 12.5, PAPER, "c")
 d.end()
 
-# 11. 今後のテストチーム
+# 12. 今後のテストチーム
 y = d.slide("今後のテストチーム：3つの取り組み", "今後")
 pw = (CW - 2 * 20) / 3; ph = 200
 cols = [("知見の言語化", HU_C, HU_S,
